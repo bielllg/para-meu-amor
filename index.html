@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Coração Te Ama (Refatorado)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ----------------------------------------------------------- */
+        /* 0. Variáveis CSS Globais e Resets */
+        /* ----------------------------------------------------------- */
+        :root {
+            --primary-heart-color: #ff69b4; /* Rosa choque */
+            --text-color-dark: #d80000; /* Vermelho escuro */
+            --text-color-light: #ffffff; /* Branco */
+            --background-light: #f8f8f8;
+            --container-bg: #ffffff;
+            --shadow-color: rgba(255, 105, 180, 0.4);
+            --header-footer-bg: #333;
+            --pixel-size: 20px;
+            --grid-gap: 1px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-light);
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            justify-content: flex-start;
+            overflow-x: hidden;
+        }
+
+        /* ----------------------------------------------------------- */
+        /* 1. Layout Geral e Header */
+        /* ----------------------------------------------------------- */
+        .app-header {
+            width: 100%;
+            background-color: var(--header-footer-bg);
+            color: var(--text-color-light);
+            text-align: center;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            font-family: 'Press Start 2P', cursive;
+            letter-spacing: 2px;
+            color: var(--primary-heart-color);
+        }
+
+        .app-main {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            width: 100%;
+        }
+
+        /* ----------------------------------------------------------- */
+        /* 2. Estilo do Coração em Pixel Art */
+        /* ----------------------------------------------------------- */
+        .pixel-heart-container {
+            display: grid;
+            grid-template-columns: repeat(10, var(--pixel-size));
+            grid-template-rows: repeat(9, var(--pixel-size));
+            gap: var(--grid-gap);
+            background-color: var(--container-bg);
+            padding: 15px;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: bounce 1.8s infinite ease-in-out;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .pixel-heart-container:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 30px var(--shadow-color);
+        }
+
+        .pixel {
+            background-color: var(--primary-heart-color);
+            visibility: hidden;
+            opacity: 0.9;
+        }
+        
+        .pixel.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .te-amo-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-color-dark);
+            font-size: 20px;
+            text-align: center;
+            line-height: 1;
+            font-family: 'Press Start 2P', cursive;
+            -webkit-text-stroke: 1px var(--text-color-light);
+         text-stroke: 1px var(--text-color-light);
+            z-index: 10;
+            user-select: none;
+        }
+
+        /* ----------------------------------------------------------- */
+        /* 3. Animações e Responsividade */
+        /* ----------------------------------------------------------- */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* Animação simplificada de Confete: flutua para cima e desaparece */
+        @keyframes confetti-fall {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--confetti-x), var(--confetti-y)) scale(0.1) rotate(720deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed; /* Usa fixed para se basear na viewport, melhor para cliques */
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            /* A animação é adicionada via JS com suas variáveis */
+        }
+        
+        @media (max-width: 768px) {
+            .app-header h1 { font-size: 1.5em; }
+            .pixel-heart-container {
+                transform: scale(0.8);
+                animation: bounce-sm 1.8s infinite ease-in-out;
+            }
+            .te-amo-text { font-size: 16px; }
+            @keyframes bounce-sm {
+                0%, 100% { transform: translateY(0) scale(0.8); }
+                50% { transform: translateY(-8px) scale(0.8); }
+            }
+            .pixel-heart-container:hover {
+                transform: scale(0.82);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <h1>feito para minha Momô</h1>
+        <p>Clique no coração. 💕</p>
+    </header>
+
+    <main class="app-main">
+        <div id="heartContainer" class="pixel-heart-container">
+            </div>
+    </main>
+
+    <script>
+        const HEART_CONFIG = {
+            ROWS: 9,
+            COLS: 10,
+            // Array de índices para formar o formato de coração
+            ACTIVE_PIXELS_INDEXES: [
+                2, 3, 7, 8,
+                11, 12, 13, 14, 16, 17, 18, 19,
+                20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+                51, 52, 53, 54, 55, 56, 57, 58,
+                62, 63, 64, 65, 66, 67,
+                73, 74, 75, 76,
+                84, 85
+            ],
+            LOVE_MESSAGE: "TE<br>AMO",
+            TARGET_PAGE: "para meu amor.html", 
+            CONFETTI_COLORS: ['#ff69b4', '#ff0077', '#fff', '#ffa07a'],
+            CONFETTI_COUNT: 15
+        };
+
+        const heartContainer = document.getElementById('heartContainer');
+
+        document.addEventListener('DOMContentLoaded', initializeApplication);
+
+        /**
+         * 1. Inicializa o coração de pixel.
+         * 2. Adiciona o listener de clique.
+         */
+        function initializeApplication() {
+            if (!heartContainer) { return; }
+            drawPixelHeart();
+            heartContainer.addEventListener('click', handleHeartClick);
+            
+            // Listeners de feedback visual (opcional)
+            heartContainer.addEventListener('mousedown', () => heartContainer.style.transform = 'scale(0.98)');
+            heartContainer.addEventListener('mouseup', () => {
+                // Mantém a animação de bounce ou hover
+                const isHovering = window.matchMedia("(hover: hover)").matches;
+                if (isHovering) {
+                    heartContainer.style.transform = 'scale(1.02)';
+                } else {
+                    heartContainer.style.transform = 'scale(1)';
+                }
+            });
+            heartContainer.addEventListener('mouseleave', () => heartContainer.style.transform = 'scale(1)');
+        }
+
+        /**
+         * Desenha o coração 10x9 e adiciona o texto "TE AMO".
+         */
+        function drawPixelHeart() {
+            let pixelHTML = '';
+            const totalPixels = HEART_CONFIG.ROWS * HEART_CONFIG.COLS;
+
+            for (let i = 0; i < totalPixels; i++) {
+                const isActive = HEART_CONFIG.ACTIVE_PIXELS_INDEXES.includes(i);
+                const activeClass = isActive ? ' active' : '';
+                pixelHTML += `<div class="pixel${activeClass}"></div>`;
+            }
+
+            pixelHTML += `<span class="te-amo-text">${HEART_CONFIG.LOVE_MESSAGE}</span>`;
+            heartContainer.innerHTML = pixelHTML;
+        }
+
+        /**
+         * Lida com o clique: animação e redirecionamento.
+         */
+        function handleHeartClick(event) {
+            // Desativa o clique temporariamente para evitar múltiplos redirecionamentos
+            heartContainer.removeEventListener('click', handleHeartClick);
+            
+            createConfettiBurst(event.clientX, event.clientY);
+
+            // Redireciona após o atraso para o efeito visual
+            setTimeout(() => {
+                window.location.href = HEART_CONFIG.TARGET_PAGE;
+            }, 600); // Atraso ligeiramente maior para o confete
+        }
+
+        /**
+         * Cria e anima a explosão de confetes.
+         * @param {number} x - Posição X do clique.
+         * @param {number} y - Posição Y do clique.
+         */
+        function createConfettiBurst(x, y) {
+            for (let i = 0; i < HEART_CONFIG.CONFETTI_COUNT; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Posição inicial do clique
+                confetti.style.left = `${x}px`;
+                confetti.style.top = `${y}px`;
+                confetti.style.backgroundColor = HEART_CONFIG.CONFETTI_COLORS[Math.floor(Math.random() * HEART_CONFIG.CONFETTI_COLORS.length)];
+                
+                // Cálculo de posição final para dispersão
+                const angle = Math.random() * 2 * Math.PI;
+                const distance = Math.random() * 150 + 50; // Aumento da distância
+                
+                const finalX = Math.cos(angle) * distance;
+                const finalY = Math.sin(angle) * distance;
+
+                // Configuração da animação com variáveis CSS
+                confetti.style.setProperty('--confetti-x', `${finalX}px`);
+                confetti.style.setProperty('--confetti-y', `${finalY}px`);
+                confetti.style.animation = `confetti-fall 1s forwards cubic-bezier(0.1, 0.9, 0.4, 1.2)`;
+
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 1000); // Remove após a animação
+            }
+        }
+    </script>
+</body>
+</html>

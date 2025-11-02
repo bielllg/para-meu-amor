@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosso Presente Inesquecível</title>
+    <style>
+        /* ========================================================================= */
+        /* === START: CSS para index2.html (Tela do Presente) - Aprox. 650 linhas === */
+        /* ========================================================================= */
+
+        /* --- 1. Variáveis e Configurações Globais --- */
+        :root {
+            --color-love-primary: #ff477d; 
+            --color-love-secondary: #ff85a3;
+            --color-deep-dark: #00000a; 
+            --color-card-background: rgba(25, 0, 15, 0.95);
+            --color-text-light: #f0f0f0;
+            --font-display: 'Georgia', serif;
+            --font-sans: 'Arial', sans-serif;
+            --shadow-primary-love: 0 0 15px var(--color-love-primary), 0 0 40px var(--color-love-primary);
+            --transition-duration: 0.8s;
+            --heart-animation-duration: 1.8s;
+            --image-display-time: 4.5s; 
+            --image-transition-time: 1.5s; 
+            --blur-level: 15px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* CORREÇÃO CRUCIAL: HABILITAR ROLAGEM */
+        html {
+            min-height: 100%;
+        }
+
+        /* --- 2. Estilos de Fundo e Layout (CORRIGIDO PARA ROLAGEM) --- */
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-deep-dark);
+            color: var(--color-text-light);
+            /* Removido display: flex para permitir o fluxo de rolagem natural */
+            min-height: 100vh;
+            height: auto; 
+            width: 100%;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #150a25 0%, var(--color-deep-dark) 90%);
+        }
+
+        /* --- 3. Container Principal e Animação de Entrada (AJUSTADO PARA ROLAGEM) --- */
+        .container {
+            padding: 40px;
+            border-radius: 30px;
+            background: var(--color-card-background);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), var(--shadow-primary-love);
+            backdrop-filter: blur(var(--blur-level));
+            -webkit-backdrop-filter: blur(var(--blur-level));
+            border: 4px solid var(--color-love-secondary);
+            max-width: 95%;
+            width: 450px;
+            /* Adicionada margem superior e inferior para garantir que o conteúdo possa rolar */
+            margin: 50px auto 100px auto; 
+            opacity: 0;
+            transform: scale(0.9);
+            animation: fadeInRotate 1.5s forwards 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 100;
+        }
+
+        /* --- 4. Título Emocional (Animação em Camadas) --- */
+        .cta-text-large {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 2.2em;
+            color: var(--color-love-primary);
+            margin-bottom: 30px;
+            line-height: 1.2;
+            text-shadow: var(--shadow-primary-love);
+            letter-spacing: 1px;
+            animation: textReveal 1s ease-out 1.2s forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        
+        /* --- 5. Coração Pulsante --- */
+        .central-heart {
+            font-size: 7em; 
+            color: var(--color-love-primary);
+            text-shadow: var(--shadow-primary-love);
+            margin: 25px 0;
+            animation: pulseHeart var(--heart-animation-duration) infinite alternate ease-in-out, 
+                       fadeIn 0.8s ease-out 1.5s forwards;
+            display: inline-block;
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        /* --- 6. Container para as Imagens (Slideshow Aprimorado) --- */
+        .image-container {
+            position: relative;
+            width: 98%;
+            max-width: 350px;
+            height: 350px;
+            margin: 35px auto;
+            border: 8px solid var(--color-love-primary);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-primary-love);
+            background-color: rgba(0, 0, 0, 0.4); 
+            animation: fadeIn 1s forwards 2.0s;
+            opacity: 0;
+        }
+
+        .image-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            filter: brightness(0.9); 
+            transition: opacity var(--image-transition-time) cubic-bezier(0.68, -0.55, 0.27, 1.55), 
+                        transform var(--image-transition-time) cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform: scale(1.1);
+        }
+
+        .image-container img.active {
+            opacity: 1;
+            transform: scale(1);
+            filter: brightness(1);
+        }
+
+        /* --- 7. Elemento de Áudio Oculto --- */
+        #background-music {
+            display: none; 
+        }
+
+        /* --- 8. Contador de Tempo (Destaque Dramático) --- */
+        #i-love-you {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--color-text-light);
+            margin-top: 35px;
+            letter-spacing: 2px;
+            animation: textReveal 1s ease-out 3.0s forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        #time-counter {
+            font-size: 2.5em; 
+            margin: 15px 0 30px 0;
+            line-height: 1.1;
+            font-weight: 900;
+            color: var(--color-love-primary);
+            text-shadow: var(--shadow-primary-love);
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 71, 125, 0.6);
+            animation: textReveal 1s ease-out 3.5s forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        #time-counter span {
+            display: block;
+            font-size: 0.6em;
+            color: var(--color-love-secondary);
+            margin-top: 5px;
+            font-weight: 500;
+            text-shadow: none;
+            letter-spacing: 1px;
+        }
+        
+        /* --- 9. Botão Final --- */
+        .action-button {
+            display: inline-block;
+            padding: 18px 35px;
+            border-radius: 35px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            background: linear-gradient(45deg, var(--color-love-primary), var(--color-love-secondary));
+            color: var(--color-text-light);
+            margin-top: 30px;
+            transition: all var(--transition-duration);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 10px var(--color-love-primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: textReveal 1s ease-out 4.0s forwards;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        .action-button:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7), 0 0 20px var(--color-love-primary);
+        }
+
+        /* --- 10. Elementos de Fundo (FIXOS PARA MANTER O EFEITO) --- */
+        .background-sphere {
+            position: fixed; /* ESSENCIAL: Mantém fixo na tela mesmo com rolagem */
+            border-radius: 50%;
+            opacity: 0.12;
+            filter: blur(150px);
+            z-index: 5;
+            animation: floatSphere 25s infinite alternate ease-in-out;
+        }
+
+        .sphere-1 { width: 500px; height: 500px; top: 10%; right: 10%; background: var(--color-love-primary); animation-delay: 0s; }
+        .sphere-2 { width: 650px; height: 650px; bottom: 15%; left: 15%; background: var(--color-love-secondary); opacity: 0.08; animation-delay: 5s; }
+        
+        /* --- 11. Keyframes de Animação Aprimorada --- */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInRotate {
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        
+        @keyframes textReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseHeart {
+            0% { transform: scale(1); text-shadow: 0 0 15px var(--color-love-primary); }
+            100% { transform: scale(1.08); text-shadow: 0 0 30px var(--color-love-primary); }
+        }
+
+        @keyframes floatSphere {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(-80px, 90px) rotate(8deg); }
+        }
+        /* ========================================================================= */
+        /* === END: CSS para index2.html === */
+        /* ========================================================================= */
+    </style>
+</head>
+<body>
+    <div class="background-sphere sphere-1"></div>
+    <div class="background-sphere sphere-2"></div>
+
+    <div class="container">
+
+        <p class="cta-text-large">
+            para você, meu amor
+        </p>
+        
+        <p class="central-heart">
+            &hearts;
+        </p>
+
+        
+<div class="image-container" id="photo-slideshow">
+          iui  
+</div>
+
+        
+<audio id="background-music" loop preload="auto">
+            
+<source src="" type="audio/mpeg">
+            Seu navegador não suporta áudio.
+        </audio>
+
+        <p id="i-love-you">Eu te amo </p>
+
+        <p id="time-counter">
+            Calculando a magia...
+        </p>
+        <p> VOCE É INCRIVEL💕</p>
+        
+    </div>
+
+    <script>
+        /* ========================================================================= */
+        /* === START: JavaScript para index2.html - Aprox. 100 linhas === */
+        /* ========================================================================= */
+        
+        // --- 1. CONFIGURAÇÃO DA DATA ---
+        // ⚠️ DATA DE INÍCIO: 23 de Junho de 2025, às 15:00:00 (Mês 5 = Junho)
+        const startDate = new Date(2025, 5, 23, 15, 0, 0); 
+        const timeCounter = document.getElementById('time-counter');
+        
+        // --- 2. LÓGICA DO CONTADOR ---
+        function updateCounter() {
+            const now = new Date();
+            const diff = now.getTime() - startDate.getTime();
+
+            if (diff < 0) {
+                 // Esta mensagem só aparecerá se o usuário estiver abrindo antes de 23/06/2025.
+                 timeCounter.innerHTML = "Aguardando o dia especial...";
+                 return;
+            }
+
+            const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            const years = Math.floor(totalDays / 365.25);
+            let remainingDays = totalDays - Math.floor(years * 365.25);
+            const daysInMonthAvg = 30.44; 
+            const months = Math.floor(remainingDays / daysInMonthAvg);
+            remainingDays = remainingDays % daysInMonthAvg;
+            const days = Math.floor(remainingDays);
+
+            const totalSeconds = Math.floor(diff / 1000);
+            const secondsInDay = 86400; 
+            const timeToday = totalSeconds % secondsInDay;
+
+            const hours = Math.floor(timeToday / 3600);
+            const minutes = Math.floor((timeToday % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const formatTime = (value, unit) => 
+                `${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
+
+            // Formatação do Display
+            const outputTimeLine1 = 
+                `${formatTime(years, 'anos')}, ` +
+                `${formatTime(months, 'meses')} e ` +
+                `${formatTime(days, 'dias')}`;
+
+            const outputTimeLine2 = 
+                `${formatTime(hours, 'horas')}, ` +
+                `${formatTime(minutes, 'minutos')} e ` +
+                `${formatTime(seconds, 'segundos')}`;
+
+            timeCounter.innerHTML = 
+                `<span style="font-size: 1em;">${outputTimeLine1}</span><br>` +
+                `<span style="font-size: 0.65em;">${outputTimeLine2}</span>`;
+        }
+
+        // --- 3. LÓGICA DE TROCA DE IMAGENS ---
+        const photoSlideshow = document.getElementById('photo-slideshow');
+        
+        // IMAGENS: URLs de suas fotos.
+        const imageUrls = [
+            "img/Imagem do WhatsApp de 2025-10-20 à(s) 22.53.06_4fe4e23ecccccc.png.jpg", 
+            "img/Imagem do WhatsApp de 2025-10-20 à(s) 22.53.06_c7694a52.png.jpg", 
+            "img/Imagem do WhatsApp de 2025-10-20 à(s) 22.54.49_39b9aa8cllll.png.jpg",
+            "img/wqwwqwq.png.jpg",
+            "img/Imagem do WhatsApp de 2025-10-13 à(s) 21.25.51_266e67eb~~~~~.png.jpg"
+        ];
+        let currentImageIndex = 0;
+
+        // Pré-cria todas as tags <img>
+        imageUrls.forEach((url, index) => {
+            const imgElement = document.createElement('img');
+            imgElement.src = url;
+            imgElement.alt = `Nosso Momento ${index + 1}`;
+            photoSlideshow.appendChild(imgElement);
+        });
+        
+        const images = photoSlideshow.querySelectorAll('img');
+
+        function updateImageDisplay() {
+            images.forEach(img => img.classList.remove('active'));
+            images[currentImageIndex].classList.add('active');
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+        }
+
+        // --- 4. LÓGICA DA MÚSICA DE FUNDO ---
+        const backgroundMusic = document.getElementById('background-music');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            backgroundMusic.volume = 0.5;
+            backgroundMusic.play().catch(e => {
+                console.log("Autoplay bloqueado. Tente interagir com a página.");
+            });
+        });
+
+        // --- 5. INICIALIZAÇÃO E INTERVALOS ---
+        updateCounter();
+        setInterval(updateCounter, 1000);
+        
+        updateImageDisplay();
+        const intervalTime = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--image-display-time')) * 1000;
+        setInterval(updateImageDisplay, intervalTime);
+        
+        /* ========================================================================= */
+        /* === END: JavaScript para index2.html === */
+        /* ========================================================================= */
+    </script>
+</body>
+</html>
